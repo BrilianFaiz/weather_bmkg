@@ -1,16 +1,68 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Alert, TouchableOpacity, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { WeatherCard } from '../src/components/WeatherCard';
+import { EarthquakeCard } from '../src/components/EarthquakeCard';
+import { EarthquakeHistoryCard } from '../src/components/EarthquakeHistoryCard';
 import { LocationHeader } from '../src/components/LocationHeader';
 import { Colors, Spacing, FontSizes, BorderRadius } from '../src/constants/theme';
 import { UserLocation, WeatherForecast, WeatherLocation } from '../src/types/weather';
+import { EarthquakeData } from '../src/types/earthquake';
 import { getDefaultLocation, getCurrentLocation, requestLocationPermission, mapCoordinatesToAdm4 } from '../src/services/locationService';
 import { fetchWeatherByAdm4, getLocationLabel, fetchWeatherLocation } from '../src/services/weatherService';
 
 const DEFAULT_ADM4 = '33.74.01.1001';
+const MOCK_EARTHQUAKE: EarthquakeData = {
+  date: '15 Des 2026',
+  time: '18:51:58 WIB',
+  dateTime: '2026-12-15T11:51:58+00:00',
+  coordinates: {
+    latitude: -0.95,
+    longitude: 120.34,
+    raw: '-0.95,120.34',
+  },
+  latitudeText: '0.95 LS',
+  longitudeText: '120.34 BT',
+  magnitude: 3.0,
+  depthText: '5 km',
+  depthKm: 5,
+  region: 'Pusat gempa berada di laut 68 km Barat Laut Poso',
+  potential: 'Gempa ini dirasakan untuk diteruskan pada masyarakat',
+  felt: 'II-III Parigi',
+  shakemapUrl: 'https://static.bmkg.go.id/20261215185158.mmi.jpg',
+};
+
+const createMockHistoricalEarthquake = (
+  date: string,
+  time: string,
+  magnitude: number,
+  depthKm: number,
+  region: string,
+): EarthquakeData => ({
+  date,
+  time,
+  dateTime: null,
+  coordinates: null,
+  latitudeText: null,
+  longitudeText: null,
+  magnitude,
+  depthText: `${depthKm} km`,
+  depthKm,
+  region,
+  potential: null,
+  felt: null,
+  shakemapUrl: null,
+});
+
+const MOCK_EARTHQUAKE_HISTORY: EarthquakeData[] = [
+  createMockHistoricalEarthquake('12 Des 2026', '18:20:37 WIB', 5.4, 10, '111 km Tenggara MELONGUANE-SULUT'),
+  createMockHistoricalEarthquake('12 Des 2026', '16:27:48 WIB', 5.5, 178, '169 km BaratLaut PULAUKARATUNG-SULUT'),
+  createMockHistoricalEarthquake('11 Des 2026', '23:24:55 WIB', 5.3, 43, '92 km TimurLaut TAHUNA-KEP.SANGIHE-SULUT'),
+  createMockHistoricalEarthquake('10 Des 2026', '01:01:21 WIB', 5.3, 10, '87 km Tenggara PACITAN-JATIM'),
+  createMockHistoricalEarthquake('09 Des 2026', '18:07:17 WIB', 5.3, 534, '270 km BaratLaut TAHUNA-KEP.SANGIHE-SULUT'),
+];
 
 export default function WeatherDashboard() {
   const [location, setLocation] = useState<UserLocation | null>(null);
@@ -104,7 +156,11 @@ export default function WeatherDashboard() {
         onPressPermission={handleRefresh}
         loading={loadingLocation}
       />
-      <View style={styles.content}>
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
         {error && (
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>{error}</Text>
@@ -114,7 +170,9 @@ export default function WeatherDashboard() {
           </View>
         )}
         <WeatherCard forecast={weather} loading={loading} error={error} />
-      </View>
+        <EarthquakeCard earthquake={MOCK_EARTHQUAKE} isMock />
+        <EarthquakeHistoryCard earthquakes={MOCK_EARTHQUAKE_HISTORY} isMock />
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -126,6 +184,10 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  contentContainer: {
+    flexGrow: 1,
+    paddingBottom: Spacing.xl,
   },
   loadingText: {
     fontSize: FontSizes.md,

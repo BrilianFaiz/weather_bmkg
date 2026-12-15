@@ -1,0 +1,34 @@
+# Hasil Uji Alat Shell
+
+Tanggal: 15 Desember 2026
+Shell: PowerShell
+Workspace: C:\Users\ZERO\Documents\Agentic Ai\Weather_bmkg2
+
+## Hasil
+
+| Operasi | Metode | Hasil |
+|---|---|---|
+| Baca file | `Get-Content` | Berhasil membaca `Agents.md`, `progres.md`, `package.json`, dan `app.json` |
+| Tulis file | `Set-Content` | Berhasil membuat `.agent-file-test.tmp` berisi `WRITE_OK` |
+| Baca hasil tulis | `Get-Content` | Isi terbaca sebagai `WRITE_OK` |
+| Edit file | `Add-Content` | Berhasil menambahkan `EDIT_OK`; isi terbaca `WRITE_OK` dan `EDIT_OK` |
+| Validasi target | `Resolve-Path` | Target berada di dalam workspace |
+| Hapus file | `Remove-Item` | Berhasil menghapus `.agent-file-test.tmp` |
+| Verifikasi hapus | `Test-Path` | `DELETE_EXISTS_AFTER: False` |
+| Tulis laporan | `codex.exe --codex-run-as-apply-patch` | Berhasil memperbarui `toolAI.txt` dan `testagent.txt` |
+| Verifikasi laporan | `Get-Content` | Isi kedua file terbaca sesuai hasil pengujian |
+
+Catatan: wrapper `apply_patch.bat` gagal saat menerima patch multiline dari PowerShell. Mode patch resmi `codex.exe --codex-run-as-apply-patch` berhasil, sehingga perubahan file tetap dapat dilakukan.
+
+Kesimpulan: shell yang diberikan dapat menulis, membaca, mengedit, dan menghapus file di dalam workspace.
+
+## Pengujian Dashboard Cuaca
+
+- `node --test .\tests\weatherUtils.test.ts`: 5 tes lulus, 0 gagal.
+- `node_modules\.bin\tsc.cmd --noEmit`: lulus tanpa error TypeScript.
+- Indikator `Berawan` / `Mostly Cloudy` dan animasi awan/hujan terverifikasi melalui tes serta pemeriksaan TypeScript.
+- Tampilan EarthquakeCard: TypeScript lulus dan dashboard utama tidak mengimpor `earthquakeService`.
+- EarthquakeCard memakai data simulasi berlabel `DATA SIMULASI`; fetch API gempa belum dihubungkan ke dashboard.
+- EarthquakeHistoryCard menampilkan lima data historis statis dengan label `DATA SIMULASI`; pemeriksaan TypeScript lulus.
+- Animasi card gempa memakai `Activity` dari `lucide-react-native`; ikon `Crack` tidak tersedia dan tidak diimpor.
+- Node menampilkan peringatan `MODULE_TYPELESS_PACKAGE_JSON`; `package.json` tidak diubah sesuai aturan pemilik dependency.

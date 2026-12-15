@@ -1,1 +1,0 @@
-test line with ../types/weather and ../constants/theme
